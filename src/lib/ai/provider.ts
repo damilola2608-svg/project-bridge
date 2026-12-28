@@ -1,13 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
-
-/**
- * Thin AI provider abstraction. The rest of the app talks to `generate()` and
- * never imports a vendor SDK directly, so the provider can be swapped (OpenAI,
- * a self-hosted model, etc.) by editing only this file.
- *
- * SERVER ONLY — relies on ANTHROPIC_API_KEY which must never reach the browser.
- */
-
+// Server-only AI provider, wired to Google Gemini.
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
@@ -21,41 +12,47 @@ export interface GenerateOptions {
 }
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.GOOGLE_API_KEY);
 }
 
-const MODEL = process.env.AI_MODEL || "claude-3-5-haiku-20241022";
+const MODEL = process.env.AI_MODEL || "gemini-2.0-flash";
 
 export async function generate(opts: GenerateOptions): Promise<string> {
   if (!isAiConfigured()) {
-    // Honest degradation: never pretend the AI answered.
     throw new AiNotConfiguredError();
   }
-
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
-
-  const response = await client.messages.create({
-    model: MODEL,
-    max_tokens: opts.maxTokens ?? 1024,
-    temperature: opts.temperature ?? 0.6,
-    system: opts.system,
-    messages: opts.messages.map((m) => ({
-      role: m.role,
-      content: m.content,
-    })),
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${process.env.GOOGLE_API_KEY}`;
+  const contents = opts.messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+  const body = {
+    system_instruction: { parts: [{ text: opts.system }] },
+    contents,
+    generationConfig: {
+      maxOutputTokens: opts.maxTokens ?? 1024,
+      temperature: opts.temperature ?? 0.6,
+    },
+  };
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
-
-  const text = response.content
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .join("\n")
-    .trim();
-
-  return text;
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+    throw new Error(`Gemini API error ${response.status}: ${errorText.slice(0, 200)}`);
+  }
+  const data = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  return text.trim();
 }
 
 export class AiNotConfiguredError extends Error {
   constructor() {
-    super("AI provider is not configured (missing ANTHROPIC_API_KEY).");
+    super("AI provider is not configured (missing GOOGLE_API_KEY).");
     this.name = "AiNotConfiguredError";
   }
 }
