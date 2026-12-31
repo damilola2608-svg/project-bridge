@@ -44,7 +44,7 @@ in the v1.0 competition MVP versus reserved for later.
 
 **Data** — Supabase Postgres. Every user-owned row carries a `user_id`; RLS policies ensure a user can only read/write their own rows. Reference data (opportunities, badges) is world-readable.
 
-**Integrations** — AI provider (pluggable; defaults to Anthropic Claude via `ANTHROPIC_API_KEY`). Designed so the provider can be swapped or a self-hosted model added without touching feature code.
+**Integrations** — AI provider (pluggable; defaults to Google Gemini via `GOOGLE_API_KEY`). Designed so the provider can be swapped or a self-hosted model added without touching feature code.
 
 ## 3. The AI layer (features #2, #3, #7, #18, #19)
 

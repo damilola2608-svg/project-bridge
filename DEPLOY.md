@@ -8,8 +8,8 @@ tiers. Realistic time: **20–40 minutes**. Order matters — do the steps top t
 - A GitHub account (to host the repo).
 - A [Supabase](https://supabase.com) account (free).
 - A [Vercel](https://vercel.com) account (free).
-- An Anthropic API key from [console.anthropic.com](https://console.anthropic.com) (for the AI
-  features). *Any one AI provider works; the default is Anthropic — swap in `src/lib/ai/provider.ts`.*
+- An Google API key from [aistudio.google.com](https://aistudio.google.com) (for the AI
+  features). *Any one AI provider works; the default is Google — swap in `src/lib/ai/provider.ts`.*
 
 ## 1. Push the code to GitHub
 
@@ -48,8 +48,8 @@ git push -u origin main
    | `NEXT_PUBLIC_SUPABASE_URL` | your Supabase URL |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key |
    | `SUPABASE_SERVICE_ROLE_KEY` | service role key |
-   | `ANTHROPIC_API_KEY` | your AI key |
-   | `AI_MODEL` | `claude-3-5-haiku-20241022` (fast + cheap) |
+   | `GOOGLE_API_KEY` | your AI key |
+   | `AI_MODEL` | `gemini-flash-latest` (fast + cheap) |
    | `NEXT_PUBLIC_SITE_URL` | leave blank for now; set after first deploy |
 
 4. **Deploy.** You get a URL like `https://project-bridge.vercel.app`.
@@ -69,11 +69,11 @@ Supabase → **Authentication → URL Configuration**:
 4. **Discover** → answer the quiz → you get ranked career matches.
 5. **Jobs** → save one, mark one applied → check **Applications** and the dashboard counts update.
 
-If the mentor/discovery say the AI isn't configured, re-check `ANTHROPIC_API_KEY` in Vercel and redeploy.
+If the mentor/discovery say the AI isn't configured, re-check `GOOGLE_API_KEY` in Vercel and redeploy.
 
 ## Troubleshooting
 
-- **"AI mentor isn't configured"** — `ANTHROPIC_API_KEY` missing/typo in Vercel env. Redeploy after fixing.
+- **"AI mentor isn't configured"** — `GOOGLE_API_KEY` missing/typo in Vercel env. Redeploy after fixing.
 - **Can't sign in after signup** — email confirmation is on; either confirm via the email or turn it
   off (step 2.5) for the demo.
 - **Empty opportunities list** — `seed.sql` wasn't run, or RLS blocked it. Re-run `seed.sql`.

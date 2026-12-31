@@ -28,7 +28,7 @@ build momentum — all in a mobile-first responsive web app that needs no instal
 | Framework | Next.js 14 (App Router) + TypeScript |
 | Styling | Tailwind CSS (mobile-first) |
 | Auth / DB / Storage | Supabase (Postgres + Auth + RLS) |
-| AI | Server-side, pluggable provider (default: Anthropic Claude) |
+| AI | Server-side, pluggable provider (default: Google Gemini) |
 | Hosting | Vercel (app) + Supabase (data) — both free tier |
 
 ## Quick start (local)
