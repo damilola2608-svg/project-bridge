@@ -33,7 +33,7 @@ export async function generate(opts: GenerateOptions): Promise<string> {
     contents,
     generationConfig: {
       maxOutputTokens: opts.maxTokens ?? 1024,
-      temperature: opts.temperature ?? 0.6,
+      temperature: opts.temperature ?? 0.6, thinkingConfig: { thinkingBudget: 0 },
     },
   };
 
